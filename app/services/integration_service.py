@@ -226,6 +226,16 @@ def all_day_events(first: date, last: date) -> list[dict]:
     return result
 
 
+def customer_codes() -> list[dict]:
+    """Kunden mit ihren Kürzeln (z. B. "AÜ"), unter denen sie in Termintiteln stehen."""
+    from app.models import Customer
+
+    return [
+        {"name": c.name, "codes": c.codes}
+        for c in Customer.query.order_by(Customer.name).all()
+    ]
+
+
 def create_vacation(user: User, first: date, last: date, data: dict) -> Event:
     """Legt Urlaub als ganztägigen Termin der Person an (Ende exklusiv wie im Kalender)."""
     title = data.get("title", DEFAULT_VACATION_TITLE)

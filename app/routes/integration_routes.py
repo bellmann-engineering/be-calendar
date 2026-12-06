@@ -15,7 +15,8 @@ Endpunkte:
             ``conflicts`` ist leer, wenn die Person im Zeitraum nichts hat.
     GET  /all-day-events?start=JJJJ-MM-TT&end=JJJJ-MM-TT
          -> {"start", "end", "users": [{"email", "name", "events": [{"title",
-            "first_day", "last_day", "source", "customer"}]}]}
+            "first_day", "last_day", "source", "customer"}]}],
+            "customers": [{"name", "codes"}]}  (Kürzel wie "AÜ" für die Zuordnung)
             Ganztägige Termine aller aktiven Mitarbeiter (Rechnungsvorschläge der InvoiceApp).
     POST /vacations  {"email", "start", "end", "title"?, "description"?}
          -> 201 {"message", "event": {...}}  (ganztägiger Termin)
@@ -87,6 +88,7 @@ def all_day_events():
                 "start": first.isoformat(),
                 "end": last.isoformat(),
                 "users": svc.all_day_events(first, last),
+                "customers": svc.customer_codes(),
             }
         ),
         200,

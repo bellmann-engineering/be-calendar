@@ -200,6 +200,7 @@ def test_ganztaegige_termine_aller_mitarbeiter(client, make_user):
         }
     ]
     assert users["bert@example.com"]["events"] == []
+    assert {"name": "GFN", "codes": []} in resp.get_json()["customers"]
 
 
 def test_ganztaegige_termine_brauchen_schluessel(client):
