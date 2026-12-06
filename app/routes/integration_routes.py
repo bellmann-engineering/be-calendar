@@ -13,6 +13,10 @@ Endpunkte:
     GET  /availability?email=...&start=JJJJ-MM-TT&end=JJJJ-MM-TT
          -> {"email", "start", "end", "conflicts": [{"date", "events": [...]}]}
             ``conflicts`` ist leer, wenn die Person im Zeitraum nichts hat.
+    GET  /all-day-events?start=JJJJ-MM-TT&end=JJJJ-MM-TT
+         -> {"start", "end", "users": [{"email", "name", "events": [{"title",
+            "first_day", "last_day", "source", "customer"}]}]}
+            Ganztägige Termine aller aktiven Mitarbeiter (Rechnungsvorschläge der InvoiceApp).
     POST /vacations  {"email", "start", "end", "title"?, "description"?}
          -> 201 {"message", "event": {...}}  (ganztägiger Termin)
 
@@ -66,6 +70,23 @@ def availability():
                 "start": first.isoformat(),
                 "end": last.isoformat(),
                 "conflicts": svc.find_conflicts(user, first, last),
+            }
+        ),
+        200,
+    )
+
+
+@integration_bp.route("/all-day-events", methods=["GET"])
+@limiter.limit("60 per minute")
+def all_day_events():
+    """Ganztägige Termine aller aktiven Mitarbeiter im Zeitraum (z. B. Seminare)."""
+    first, last = svc.parse_range(request.args.get("start"), request.args.get("end"))
+    return (
+        jsonify(
+            {
+                "start": first.isoformat(),
+                "end": last.isoformat(),
+                "users": svc.all_day_events(first, last),
             }
         ),
         200,

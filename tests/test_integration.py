@@ -163,3 +163,48 @@ def test_hinweis_im_layout_nur_ohne_schluessel(app, client, make_user, login):
     user = make_user("ADMIN")
     login(user)
     assert b"INTEGRATION_API_KEY fehlt" not in client.get("/dashboard").data
+
+
+def test_ganztaegige_termine_aller_mitarbeiter(client, make_user):
+    from app.models import Customer
+
+    kunde = Customer(name="GFN")
+    db.session.add(kunde)
+    db.session.commit()
+    anna = make_user("TRAINER", email="anna@example.com", first_name="Anna", last_name="A")
+    bert = make_user("TRAINER", email="bert@example.com", first_name="Bert", last_name="B")
+    # Mo 16.11. bis Fr 20.11. ganztägig (Ortszeit = UTC+1, Ende exklusiv)
+    seminar = _event(
+        anna, "LF05 (GFN)", "2026-11-15T23:00:00+00:00", "2026-11-20T23:00:00+00:00", True
+    )
+    seminar.customer_id = kunde.id
+    db.session.commit()
+    _event(anna, "Kurztermin", "2026-11-17T08:00:00+00:00", "2026-11-17T09:00:00+00:00")
+    _event(bert, "Alt", "2026-11-15T23:00:00+00:00", "2026-11-16T23:00:00+00:00", True, deleted=True)
+
+    resp = client.get(
+        "/api/v1/integration/all-day-events",
+        query_string={"start": "2026-11-18", "end": "2026-11-30"},
+        headers=HEADERS,
+    )
+    assert resp.status_code == 200
+    users = {u["email"]: u for u in resp.get_json()["users"]}
+    assert users["anna@example.com"]["name"] == "Anna A"
+    assert users["anna@example.com"]["events"] == [
+        {
+            "title": "LF05 (GFN)",
+            "first_day": "2026-11-16",
+            "last_day": "2026-11-20",
+            "source": "calendar",
+            "customer": "GFN",
+        }
+    ]
+    assert users["bert@example.com"]["events"] == []
+
+
+def test_ganztaegige_termine_brauchen_schluessel(client):
+    resp = client.get(
+        "/api/v1/integration/all-day-events",
+        query_string={"start": "2026-11-18", "end": "2026-11-30"},
+    )
+    assert resp.status_code == 401

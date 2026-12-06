@@ -121,13 +121,13 @@ def _google_events(user: User, start: datetime, end: datetime) -> list[dict]:
     return [t for t in termine.get(user.google_calendar_id, []) if t["id"] not in eigene]
 
 
-def find_conflicts(user: User, first: date, last: date) -> list[dict]:
-    """Termine der Person im Zeitraum, gruppiert nach Tag (aufsteigend). Leer = frei."""
-    start, end = _bounds(first, last)
+def _collect_items(user: User, start: datetime, end: datetime) -> list[tuple[datetime, datetime, dict]]:
+    """Alle Termine der Person in [start, end) aus App-Kalender und Google, unsortiert."""
     items: list[tuple[datetime, datetime, dict]] = []
 
     events = (
-        Event.query.filter(
+        Event.query.options(joinedload(Event.customer))
+        .filter(
             Event.assigned_to_id == user.id,
             Event.is_deleted.is_(False),
             Event.end_time > start,
@@ -147,6 +147,7 @@ def find_conflicts(user: User, first: date, last: date) -> list[dict]:
                     "end_time": isoformat_utc(e.end_time),
                     "is_all_day": e.is_all_day,
                     "source": "calendar",
+                    "customer": e.customer.name if e.customer else None,
                 },
             )
         )
@@ -168,12 +169,61 @@ def find_conflicts(user: User, first: date, last: date) -> list[dict]:
                 },
             )
         )
+    return items
+
+
+def find_conflicts(user: User, first: date, last: date) -> list[dict]:
+    """Termine der Person im Zeitraum, gruppiert nach Tag (aufsteigend). Leer = frei."""
+    start, end = _bounds(first, last)
+    items = _collect_items(user, start, end)
 
     by_day: dict[date, list[dict]] = {}
     for item_start, item_end, payload in sorted(items, key=lambda i: i[0]):
         for day in _days_of(item_start, item_end, first, last):
             by_day.setdefault(day, []).append(payload)
     return [{"date": d.isoformat(), "events": by_day[d]} for d in sorted(by_day)]
+
+
+def all_day_events(first: date, last: date) -> list[dict]:
+    """Ganztägige Termine ALLER aktiven Mitarbeiter im Zeitraum (z. B. für Rechnungsvorschläge).
+
+    Je Termin: Titel, erster und letzter Kalendertag (beide inklusive), Quelle und – bei
+    App-Terminen – der zugeordnete Kunde. Termine, die nur teilweise im Zeitraum liegen,
+    werden mit ihren vollen Tagen geliefert.
+    """
+    start, end = _bounds(first, last)
+    users = (
+        User.query.filter(User.is_active.is_(True)).order_by(User.last_name, User.first_name).all()
+    )
+    result = []
+    for user in users:
+        events, seen = [], set()
+        for item_start, item_end, payload in sorted(
+            _collect_items(user, start, end), key=lambda i: i[0]
+        ):
+            if not payload["is_all_day"]:
+                continue
+            day_first = local_date(item_start)
+            day_last = (
+                local_date(item_end - timedelta(microseconds=1))
+                if item_end > item_start
+                else day_first
+            )
+            key = (payload["title"], day_first, day_last)
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append(
+                {
+                    "title": payload["title"],
+                    "first_day": day_first.isoformat(),
+                    "last_day": day_last.isoformat(),
+                    "source": payload["source"],
+                    "customer": payload.get("customer"),
+                }
+            )
+        result.append({"email": user.email, "name": user.full_name, "events": events})
+    return result
 
 
 def create_vacation(user: User, first: date, last: date, data: dict) -> Event:
