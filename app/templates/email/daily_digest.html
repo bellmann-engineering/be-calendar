@@ -1,0 +1,28 @@
+{# Tägliche Übersicht (daily_digest_service.email_nachricht) – Termine des Tages. #}
+{% extends "email/base.html" %}
+{% block content %}
+    <h3 style="color: #1A365D; margin-top: 0;">Dein Tag – {{ datum }}</h3>
+    <p>Hallo {{ user.first_name }},</p>
+    {% if termine %}
+    <p>heute {{ 'steht' if termine|length == 1 else 'stehen' }} {{ termine|length }} Termin{{ '' if termine|length == 1 else 'e' }} an:</p>
+    <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 20px 0; background-color: #f8fafc; border-radius: 6px; overflow: hidden;">
+        {% for t in termine %}
+        <tr>
+            <td style="padding: 10px 12px; {% if not loop.last %}border-bottom: 1px solid #e2e8f0; {% endif %}font-weight: bold; color: #475569; white-space: nowrap; vertical-align: top; width: 1%;">{{ t.zeit }}</td>
+            <td style="padding: 10px 12px; {% if not loop.last %}border-bottom: 1px solid #e2e8f0; {% endif %}">
+                {{ t.title }}
+                {% if t.customer or t.location %}<br><span style="color: #64748b; font-size: 13px;">{{ [t.customer, t.location] | select | join(', ') }}</span>{% endif %}
+                {% if t.link and (t.link.startswith('https://') or t.link.startswith('http://')) %}<br><a href="{{ t.link }}" style="color: #2B6CB0; font-size: 13px;">Link zum Termin</a>{% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p>heute stehen keine Termine an.</p>
+    {% endif %}
+    {% if hinweis %}<p style="color: #b45309; font-size: 13px;">⚠ {{ hinweis }}</p>{% endif %}
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{{ kalender_url }}" style="background-color: #2B6CB0; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Im Kalender öffnen</a>
+    </div>
+    <p style="color: #64748b; font-size: 12px; margin-top: 30px;">Diese Übersicht kannst du im Kalender unter „Einstellungen → Benachrichtigungen“ anpassen oder abschalten.</p>
+{% endblock %}

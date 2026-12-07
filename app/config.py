@@ -131,6 +131,16 @@ class BaseConfig:
     # wartet also nicht auf den (langsamen) SMTP-Server. In Tests synchron.
     MAIL_ASYNC = True
 
+    # --- Slack (tägliche Übersicht) ---------------------------------------------------------
+    # Bot-Token einer Slack-App ("xoxb-…", Scopes chat:write, users:read, users:read.email).
+    # Die Übersicht geht als Direktnachricht vom Bot an den Mitarbeiter; gefunden wird er
+    # über seine E-Mail-Adresse in Slack. Leer = Slack-Versand nicht verfügbar.
+    SLACK_BOT_TOKEN = os.getenv("SLACK_BOT_TOKEN", "")
+    SLACK_API_URL = os.getenv("SLACK_API_URL", "https://slack.com/api")
+    # Nur Anzeige in den Einstellungen – den Zeitpunkt selbst bestimmt der Cron-Job
+    # ("0 8 * * * … flask send-daily-digest", siehe README).
+    DAILY_DIGEST_TIME = os.getenv("DAILY_DIGEST_TIME", "08:00")
+
     # --- Google Calendar -----------------------------------------------------------------
     # OAuth-Client aus der Google Cloud Console ("Webanwendung"). Damit verbindet ein
     # CEO/ADMIN einmalig sein Google-Konto; die App sieht danach alle Kalender, die dieses

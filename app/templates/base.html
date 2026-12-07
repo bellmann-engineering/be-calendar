@@ -145,6 +145,9 @@ Performance:
                             <span id="user-menu-role" class="badge badge-blue mt-2"></span>
                         </div>
                         <div class="my-1 border-t border-line"></div>
+                        <a href="{{ url_for('calendar_ui.settings') }}" id="settings-link" class="menu-item">
+                            {{ icon('settings', 'size-4') }}Einstellungen
+                        </a>
                         <button type="button" id="logout-btn" class="menu-item text-danger">
                             {{ icon('logout', 'size-4 text-danger') }}Abmelden
                         </button>

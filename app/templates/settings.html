@@ -1,0 +1,111 @@
+{#
+=====================================================================
+Datei: app/templates/settings.html
+---------------------------------------------------------------------
+Zweck:
+  Persönliche Einstellungen jedes Mitarbeiters, aufgeteilt in Tabs.
+  Tab "Benachrichtigungen": tägliche Übersicht um 8 Uhr ("Was steht
+  heute an?") per Slack (Standard an) und/oder E-Mail (Standard aus).
+  Weitere Tabs lassen sich als <button role="tab"> + Panel ergänzen.
+
+Logik: js/pages/settings.js
+  GET/PUT /api/v1/settings/notifications
+  POST    /api/v1/settings/notifications/test
+
+Abhängigkeiten: base.html, _macros.html (icon).
+=====================================================================
+#}
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Einstellungen{% endblock %}
+
+{% block scripts %}
+<script src="{{ asset_url('js/pages/settings.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="eyebrow">Persönlich</p>
+        <h1 class="page-title mt-1">Einstellungen</h1>
+        <p class="page-subtitle">Gilt nur für dein eigenes Konto.</p>
+    </div>
+</div>
+
+<div class="tabs mb-6" role="tablist" aria-label="Einstellungen">
+    <button type="button" role="tab" class="tab" id="tab-notifications" aria-controls="panel-notifications" aria-selected="true" data-hash="benachrichtigungen">
+        {{ icon('bell', 'size-4') }}Benachrichtigungen
+    </button>
+</div>
+
+<section id="panel-notifications" role="tabpanel" aria-labelledby="tab-notifications" class="max-w-3xl">
+    <div class="card">
+        <div class="card-header">
+            <div class="flex items-center gap-3">
+                <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent">{{ icon('sun') }}</span>
+                <div>
+                    <h2 class="card-title">Tägliche Übersicht</h2>
+                    <p class="text-sm text-fg-muted">Jeden Morgen um <span id="digest-time">08:00</span> Uhr: alle Termine des Tages – aus dem Kalender und deinem Google-Kalender.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="space-y-5 px-5 py-5" id="digest-form" aria-busy="true">
+            <div id="settings-error" class="alert alert-error" role="alert" hidden></div>
+
+            <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3" for="s-daily_digest">
+                <input type="checkbox" id="s-daily_digest" class="checkbox" disabled>
+                <span>
+                    <span class="block text-sm font-medium text-fg">Tägliche Übersicht erhalten</span>
+                    <span class="block text-xs text-fg-muted">Ausschalten, wenn du morgens keine Nachricht möchtest.</span>
+                </span>
+            </label>
+
+            <fieldset id="digest-details" class="space-y-5">
+                <div>
+                    <legend class="label">Wohin?</legend>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line px-3.5 py-3" for="s-digest_slack">
+                            <input type="checkbox" id="s-digest_slack" class="checkbox mt-0.5" disabled>
+                            <span>
+                                <span class="flex items-center gap-2 text-sm font-medium text-fg">{{ icon('message', 'size-4 text-fg-muted') }}Slack</span>
+                                <span class="block text-xs text-fg-muted">Direktnachricht vom Kalender-Bot</span>
+                                <span id="slack-unavailable" class="badge badge-amber mt-1.5" hidden>Noch nicht eingerichtet</span>
+                            </span>
+                        </label>
+                        <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line px-3.5 py-3" for="s-digest_email">
+                            <input type="checkbox" id="s-digest_email" class="checkbox mt-0.5" disabled>
+                            <span class="min-w-0">
+                                <span class="flex items-center gap-2 text-sm font-medium text-fg">{{ icon('mail', 'size-4 text-fg-muted') }}E-Mail</span>
+                                <span id="digest-email-address" class="block truncate text-xs text-fg-muted"></span>
+                                <span id="email-unavailable" class="badge badge-amber mt-1.5" hidden>Noch nicht eingerichtet</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <legend class="label">Wann?</legend>
+                    <div class="space-y-2.5">
+                        <label class="flex cursor-pointer items-center gap-3 text-sm" for="s-digest_weekends">
+                            <input type="checkbox" id="s-digest_weekends" class="checkbox" disabled>
+                            Auch am Wochenende
+                        </label>
+                        <label class="flex cursor-pointer items-center gap-3 text-sm" for="s-digest_empty_days">
+                            <input type="checkbox" id="s-digest_empty_days" class="checkbox" disabled>
+                            Auch an Tagen ohne Termine („Heute keine Termine“)
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
+            <p class="text-xs text-fg-muted">Änderungen werden sofort gespeichert.</p>
+            <button type="button" id="btn-test-digest" class="btn btn-secondary" disabled>
+                {{ icon('send') }}Heutige Übersicht jetzt senden
+            </button>
+        </div>
+    </div>
+</section>
+{% endblock %}

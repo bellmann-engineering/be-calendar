@@ -94,3 +94,9 @@ def logs():
 @calendar_bp.route("/members")
 def members():
     return render_template("members.html")
+
+
+@calendar_bp.route("/settings")
+def settings():
+    # Persönliche Einstellungen (Tab "Benachrichtigungen"); Daten über /api/v1/settings.
+    return render_template("settings.html")

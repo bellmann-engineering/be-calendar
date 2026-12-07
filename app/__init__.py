@@ -119,6 +119,7 @@ def create_app(config_class: type[BaseConfig] | None = None) -> Flask:
     from app.routes.holiday_routes import holiday_bp
     from app.routes.integration_routes import integration_bp
     from app.routes.notification_routes import notification_bp
+    from app.routes.settings_routes import settings_bp
     from app.routes.team_routes import team_bp
     from app.utils import transaction as _transaction  # noqa: F401
 
@@ -131,6 +132,12 @@ def create_app(config_class: type[BaseConfig] | None = None) -> Flask:
     app.register_blueprint(google_bp)  # /api/v1/google/... (Google-Kalender-Anbindung)
     app.register_blueprint(integration_bp)  # /api/v1/integration/... (andere Apps, API-Key)
     app.register_blueprint(holiday_bp)  # /api/v1/holidays (Feiertage aus dem Urlaubsplaner)
+    app.register_blueprint(settings_bp)  # /api/v1/settings/... (persönliche Einstellungen)
+
+    # CLI: flask send-daily-digest (tägliche Übersicht, per Cron um 8 Uhr)
+    from app.commands import register_commands
+
+    register_commands(app)
 
     # asset_url() für die Templates (Cache-Busting) + Cache-Header für /static/...
     from app.utils.assets import register_asset_helpers

@@ -10,6 +10,7 @@ Datenmodelle (SQLAlchemy ORM) – jede Klasse entspricht einer PostgreSQL-Tabell
                     │   └── parent_event  (Event.parent_event_id -> events, Serien/Ausnahmen)
                     └──< audit_logs  >── users   (unveränderliche Historie)
     users ──< notifications                      (In-App-Benachrichtigungen)
+    users ──1 notification_settings              (tägliche Übersicht: Slack/E-Mail)
     google_connections (höchstens 1 Zeile)        (verbundenes Google-Konto, Token verschlüsselt)
     users ──< google_seen_events                  (bekannte Google-Termine -> Glocke bei neuen)
 
@@ -28,6 +29,7 @@ from app.models.event import Event
 from app.models.google_connection import GoogleConnection
 from app.models.google_seen_event import GoogleSeenEvent
 from app.models.notification import Notification
+from app.models.notification_setting import NotificationSetting
 from app.models.role import Role, RoleEnum
 from app.models.team import Team
 from app.models.user import User
@@ -41,6 +43,7 @@ __all__ = [
     "Customer",
     "AuditLog",
     "Notification",
+    "NotificationSetting",
     "GoogleConnection",
     "GoogleSeenEvent",
 ]

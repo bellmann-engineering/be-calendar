@@ -26,6 +26,7 @@ Kalender- und Einsatzplanung für **Bellmann Engineering**: Termine anlegen und 
 4. [Konfiguration (.env)](#konfiguration-env)
 5. [E-Mail-Versand (SMTP)](#e-mail-versand-smtp)
    - [Google-Kalender anbinden](#google-kalender-anbinden)
+   - [Tägliche Übersicht (Slack/E-Mail)](#tägliche-übersicht-slackemail)
 6. [Server-Betrieb (Traefik + Authelia)](#server-betrieb-traefik--authelia)
    - [Schnittstelle für andere Apps (Urlaubsanträge)](#schnittstelle-für-andere-apps-urlaubsanträge)
    - [HTTPS und Zertifikate (lokal)](#https-und-zertifikate-lokal)
@@ -185,6 +186,24 @@ Es gibt **keine Kollisionsprüfung**: Termine dürfen sich überschneiden, ein M
 **Sicherheit:** Das Refresh-Token wird verschlüsselt in der Datenbank gespeichert (Schlüssel abgeleitet aus `SECRET_KEY`) und beim Trennen bei Google widerrufen. Wird `SECRET_KEY` rotiert, muss die Verbindung einmal neu hergestellt werden. Weitere Details: [Wissensdatenbank → Google-Calendar-Anbindung](docs/kb/index.html#a-google).
 
 **Hinweis:** Wird einem Mitarbeiter ein anderer Kalender zugeordnet, ziehen bereits übertragene Termine erst bei ihrer nächsten Änderung in den neuen Kalender um.
+
+### Tägliche Übersicht (Slack/E-Mail)
+
+Jeden Morgen um 8 Uhr bekommt jeder aktive Mitarbeiter eine Übersicht „Was steht heute an?“: eigene App-Termine plus die Termine aus seinem Google-Kalender. Einstellbar unter **Benutzermenü → Einstellungen → Benachrichtigungen**. Standard: **Slack an, E-Mail aus**, nicht am Wochenende, nicht an Tagen ohne Termine.
+
+**Slack-App einrichten (einmalig):**
+1. <https://api.slack.com/apps> → *Create New App* → *From scratch*, Name z. B. „Kalender“, Workspace wählen.
+2. *OAuth & Permissions* → *Bot Token Scopes*: `chat:write`, `users:read`, `users:read.email`.
+3. *App Home* → *Messages Tab* einschalten (damit die Direktnachrichten im Bot-Chat erscheinen).
+4. *Install to Workspace* → den **Bot User OAuth Token** (`xoxb-…`) als `SLACK_BOT_TOKEN` in die `.env`, dann `docker compose up -d`.
+
+Die Nachricht geht als Direktnachricht vom Bot; der Mitarbeiter wird über seine **E-Mail-Adresse** in Slack gefunden (muss mit der im Kalender übereinstimmen). Mit „Heutige Übersicht jetzt senden“ in den Einstellungen lässt sich das sofort testen.
+
+**Versand per Cron** (Host, Zeitzone des Servers):
+```bash
+0 8 * * * docker exec bellmann_web flask send-daily-digest 2>&1 | logger -t kalender-digest
+```
+Ein zweiter Lauf am selben Tag verschickt nichts doppelt. Optionen: `--user <E-Mail>` (nur eine Person), `--date JJJJ-MM-TT`. Exit-Code 1, wenn ein Kanal fehlgeschlagen ist.
 
 ---
 
