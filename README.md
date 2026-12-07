@@ -364,7 +364,7 @@ ruff check . && black --check .
 docker rm -f bellmann_test_pg         # Test-Datenbank wieder entfernen
 ```
 
-Die CI (`.github/workflows/ci.yml`) führt bei jedem Push `lint → test → build → push (GHCR)` aus; die Testabdeckung muss mindestens 70 % betragen. PR-Titel müssen den [Conventional Commits](https://www.conventionalcommits.org/de/) folgen (`feat: …`, `fix: …`, `docs: …`).
+Es gibt keine CI: Tests und Linting vor dem Commit bzw. Push lokal ausführen (Befehle oben). Die Testabdeckung soll mindestens 70 % betragen (`pytest --cov --cov-fail-under=70`). Commit-Nachrichten folgen den [Conventional Commits](https://www.conventionalcommits.org/de/) (`feat: …`, `fix: …`, `docs: …`).
 
 ---
 

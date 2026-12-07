@@ -1,7 +1,7 @@
 # =============================================================================
 # pre-commit: prüft/formatiert Code automatisch VOR jedem "git commit".
 # Einmalig aktivieren:  pip install -r requirements-dev.txt && pre-commit install
-# Versionen identisch zu requirements-dev.txt und CI (.github/workflows/ci.yml).
+# Versionen identisch zu requirements-dev.txt.
 # =============================================================================
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit

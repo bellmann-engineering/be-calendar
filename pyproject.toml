@@ -2,8 +2,8 @@
 # pyproject.toml – zentrale Konfiguration der Entwicklungswerkzeuge
 # -----------------------------------------------------------------------------
 # Wird gelesen von: ruff (Linter), black (Formatter), pytest (Tests), coverage.
-# Genutzt lokal, im pre-commit-Hook (.pre-commit-config.yaml) und in der CI
-# (.github/workflows/ci.yml). So prüfen alle mit exakt denselben Regeln.
+# Genutzt lokal und im pre-commit-Hook (.pre-commit-config.yaml).
+# So prüfen alle mit exakt denselben Regeln.
 # =============================================================================
 
 [project]
