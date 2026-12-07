@@ -137,9 +137,10 @@ class BaseConfig:
     # über seine E-Mail-Adresse in Slack. Leer = Slack-Versand nicht verfügbar.
     SLACK_BOT_TOKEN = os.getenv("SLACK_BOT_TOKEN", "")
     SLACK_API_URL = os.getenv("SLACK_API_URL", "https://slack.com/api")
-    # Nur Anzeige in den Einstellungen – den Zeitpunkt selbst bestimmt der Cron-Job
-    # ("0 8 * * * … flask send-daily-digest", siehe README).
+    # Nur Anzeige in den Einstellungen – den Zeitpunkt selbst bestimmen die Cron-Jobs
+    # ("0 8 * * * … flask send-daily-digest", "30 17 * * * … --art abends", siehe README).
     DAILY_DIGEST_TIME = os.getenv("DAILY_DIGEST_TIME", "08:00")
+    EVENING_PREVIEW_TIME = os.getenv("EVENING_PREVIEW_TIME", "17:30")
 
     # --- Google Calendar -----------------------------------------------------------------
     # OAuth-Client aus der Google Cloud Console ("Webanwendung"). Damit verbindet ein

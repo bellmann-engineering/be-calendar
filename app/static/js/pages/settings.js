@@ -4,22 +4,28 @@
  * ---------------------------------------------------------------------
  * Zweck:
  *   Seite "Einstellungen" (settings.html). Tab "Benachrichtigungen":
- *   tägliche Übersicht um 8 Uhr – an/aus, Kanäle (Slack, E-Mail),
- *   Wochenende, Tage ohne Termine. Jede Änderung wird sofort gespeichert.
+ *   Übersicht morgens (8 Uhr, "heute") und abends (17:30, "morgen") an/aus,
+ *   Kanäle (Slack, E-Mail), Wochenende, Tage ohne Termine. Jede Änderung
+ *   wird sofort gespeichert.
  *
  * Mit welchem Backend-Endpunkt spricht diese Datei?
  *   GET  /api/v1/settings/notifications
- *        → {settings:{daily_digest, digest_slack, digest_email, digest_weekends,
- *           digest_empty_days}, digest_time, email, available:{slack, email}}
+ *        → {settings:{daily_digest, evening_preview, digest_slack, digest_email,
+ *           digest_weekends, digest_empty_days}, digest_time, preview_time, email,
+ *           available:{slack, email}}
  *   PUT  /api/v1/settings/notifications       (Teil-Objekt mit Booleans)
- *   POST /api/v1/settings/notifications/test  → {sent:[…], errors:{Kanal: Text}}
+ *   POST /api/v1/settings/notifications/test  {art: "morgens"|"abends"}
+ *        → {sent:[…], errors:{Kanal: Text}}
  *
  * Abhängigkeiten: app.js (apiFetch, readJson), ui.js (toast, setBusy,
  *   showFormError, hideFormError).
  * =====================================================================
  */
 
-const SETTING_KEYS = ["daily_digest", "digest_slack", "digest_email", "digest_weekends", "digest_empty_days"];
+const SETTING_KEYS = ["daily_digest", "evening_preview", "digest_slack", "digest_email", "digest_weekends", "digest_empty_days"];
+
+/** Die beiden Varianten (je ein Schalter, alle anderen Optionen gelten für beide). */
+const VARIANT_KEYS = ["daily_digest", "evening_preview"];
 
 /** Zuletzt vom Server bestätigter Stand (bei Fehler wird darauf zurückgesetzt). */
 let saved = {};
@@ -33,6 +39,7 @@ function render(data) {
     saved = { ...data.settings };
     SETTING_KEYS.forEach(key => { field(key).checked = Boolean(saved[key]); });
     document.getElementById("digest-time").textContent = data.digest_time || "08:00";
+    document.getElementById("preview-time").textContent = data.preview_time || "17:30";
     document.getElementById("digest-email-address").textContent = data.email || "";
     document.getElementById("slack-unavailable").hidden = Boolean(data.available?.slack);
     document.getElementById("email-unavailable").hidden = Boolean(data.available?.email);
@@ -40,12 +47,11 @@ function render(data) {
 }
 
 function updateEnabled() {
-    const on = field("daily_digest").checked;
-    SETTING_KEYS.forEach(key => { field(key).disabled = key !== "daily_digest" && !on; });
-    field("daily_digest").disabled = false;
+    const on = VARIANT_KEYS.some(key => field(key).checked);
+    SETTING_KEYS.forEach(key => { field(key).disabled = !VARIANT_KEYS.includes(key) && !on; });
     document.getElementById("digest-details").classList.toggle("opacity-55", !on);
     const anyChannel = field("digest_slack").checked || field("digest_email").checked;
-    document.getElementById("btn-test-digest").disabled = !anyChannel;
+    document.querySelectorAll("[data-art]").forEach(btn => { btn.disabled = !anyChannel; });
 }
 
 async function save(key) {
@@ -58,7 +64,7 @@ async function save(key) {
         if (!res.ok) throw new Error(data.error || "Speichern fehlgeschlagen.");
         saved = { ...data.settings };
         if (key === "digest_slack" || key === "digest_email") {
-            if (!field("digest_slack").checked && !field("digest_email").checked && field("daily_digest").checked) {
+            if (!field("digest_slack").checked && !field("digest_email").checked && VARIANT_KEYS.some(k => field(k).checked)) {
                 toast("Gespeichert – ohne Kanal kommt keine Übersicht an.", "warning");
                 return;
             }
@@ -71,12 +77,11 @@ async function save(key) {
     }
 }
 
-async function sendTest() {
-    const btn = document.getElementById("btn-test-digest");
+async function sendTest(btn) {
     hideFormError("settings-error");
     setBusy(btn, true, "Wird gesendet …");
     try {
-        const res = await apiFetch("/api/v1/settings/notifications/test", { method: "POST" });
+        const res = await apiFetch("/api/v1/settings/notifications/test", { method: "POST", body: { art: btn.dataset.art } });
         const data = await readJson(res);
         const errors = Object.entries(data.errors || {}).map(([k, v]) => `${k}: ${v}`);
         if (data.sent?.length) {
@@ -127,5 +132,5 @@ document.addEventListener("DOMContentLoaded", async () => {
         form.removeAttribute("aria-busy");
     }
     SETTING_KEYS.forEach(key => field(key).addEventListener("change", () => save(key)));
-    document.getElementById("btn-test-digest").addEventListener("click", sendTest);
+    document.querySelectorAll("[data-art]").forEach(btn => btn.addEventListener("click", () => sendTest(btn)));
 });

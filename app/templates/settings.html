@@ -4,8 +4,9 @@ Datei: app/templates/settings.html
 ---------------------------------------------------------------------
 Zweck:
   Persönliche Einstellungen jedes Mitarbeiters, aufgeteilt in Tabs.
-  Tab "Benachrichtigungen": tägliche Übersicht um 8 Uhr ("Was steht
-  heute an?") per Slack (Standard an) und/oder E-Mail (Standard aus).
+  Tab "Benachrichtigungen": Übersicht um 8 Uhr ("heute steht an") und
+  Vorschau um 17:30 ("morgen steht an") per Slack (Standard an) und/oder
+  E-Mail (Standard aus).
   Weitere Tabs lassen sich als <button role="tab"> + Panel ergänzen.
 
 Logik: js/pages/settings.js
@@ -45,7 +46,7 @@ Abhängigkeiten: base.html, _macros.html (icon).
                 <span class="flex size-9 items-center justify-center rounded-lg bg-accent-soft text-accent">{{ icon('sun') }}</span>
                 <div>
                     <h2 class="card-title">Tägliche Übersicht</h2>
-                    <p class="text-sm text-fg-muted">Jeden Morgen um <span id="digest-time">08:00</span> Uhr: alle Termine des Tages – aus dem Kalender und deinem Google-Kalender.</p>
+                    <p class="text-sm text-fg-muted">Deine Termine automatisch per Nachricht – aus dem Kalender und deinem Google-Kalender.</p>
                 </div>
             </div>
         </div>
@@ -53,13 +54,22 @@ Abhängigkeiten: base.html, _macros.html (icon).
         <div class="space-y-5 px-5 py-5" id="digest-form" aria-busy="true">
             <div id="settings-error" class="alert alert-error" role="alert" hidden></div>
 
-            <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3" for="s-daily_digest">
-                <input type="checkbox" id="s-daily_digest" class="checkbox" disabled>
-                <span>
-                    <span class="block text-sm font-medium text-fg">Tägliche Übersicht erhalten</span>
-                    <span class="block text-xs text-fg-muted">Ausschalten, wenn du morgens keine Nachricht möchtest.</span>
-                </span>
-            </label>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3" for="s-daily_digest">
+                    <input type="checkbox" id="s-daily_digest" class="checkbox mt-0.5" disabled>
+                    <span>
+                        <span class="flex items-center gap-2 text-sm font-medium text-fg">{{ icon('sun', 'size-4 text-fg-muted') }}Morgens um <span id="digest-time">08:00</span> Uhr</span>
+                        <span class="block text-xs text-fg-muted">„Guten Morgen …, heute steht bei dir Folgendes an“</span>
+                    </span>
+                </label>
+                <label class="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface-2 px-3.5 py-3" for="s-evening_preview">
+                    <input type="checkbox" id="s-evening_preview" class="checkbox mt-0.5" disabled>
+                    <span>
+                        <span class="flex items-center gap-2 text-sm font-medium text-fg">{{ icon('clock', 'size-4 text-fg-muted') }}Abends um <span id="preview-time">17:30</span> Uhr</span>
+                        <span class="block text-xs text-fg-muted">„Guten Abend …, morgen steht bei dir Folgendes an“ – freitags schon für Montag</span>
+                    </span>
+                </label>
+            </div>
 
             <fieldset id="digest-details" class="space-y-5">
                 <div>
@@ -102,9 +112,14 @@ Abhängigkeiten: base.html, _macros.html (icon).
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-4">
             <p class="text-xs text-fg-muted">Änderungen werden sofort gespeichert.</p>
-            <button type="button" id="btn-test-digest" class="btn btn-secondary" disabled>
-                {{ icon('send') }}Heutige Übersicht jetzt senden
-            </button>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-test-morgens" class="btn btn-secondary" data-art="morgens" disabled>
+                    {{ icon('send') }}Morgen-Nachricht testen
+                </button>
+                <button type="button" id="btn-test-abends" class="btn btn-secondary" data-art="abends" disabled>
+                    {{ icon('send') }}Abend-Nachricht testen
+                </button>
+            </div>
         </div>
     </div>
 </section>

@@ -1,8 +1,8 @@
 """
 Tabelle ``notification_settings`` – persönliche Benachrichtigungs-Einstellungen.
 
-Aktuell: die tägliche Übersicht ("Was steht heute an?"), die jeden Morgen um 8 Uhr
-verschickt wird (``flask send-daily-digest``, per Cron auf dem Server).
+Aktuell: die tägliche Übersicht ("Was steht heute an?", 8 Uhr) und die Vorschau
+"Was steht morgen an?" (17:30), per Cron auf dem Server (``flask send-daily-digest``).
 
 Höchstens eine Zeile pro Benutzer (``user_id`` ist Primärschlüssel). Fehlt die Zeile,
 gelten die Standardwerte aus ``DEFAULTS`` – die Übersicht ist also für alle aktiv,
@@ -21,6 +21,7 @@ from app.utils.time import utc_now
 # Standardwerte, solange der Benutzer nichts gespeichert hat (siehe Modul-Docstring).
 DEFAULTS = {
     "daily_digest": True,
+    "evening_preview": True,
     "digest_slack": True,
     "digest_email": False,
     "digest_weekends": False,
@@ -36,7 +37,9 @@ class NotificationSetting(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     # Tägliche Übersicht überhaupt verschicken?
     daily_digest = db.Column(db.Boolean, nullable=False, default=DEFAULTS["daily_digest"])
-    # Kanäle
+    # Vorschau auf morgen um 17:30 verschicken?
+    evening_preview = db.Column(db.Boolean, nullable=False, default=DEFAULTS["evening_preview"])
+    # Kanäle (gelten für beide Varianten)
     digest_slack = db.Column(db.Boolean, nullable=False, default=DEFAULTS["digest_slack"])
     digest_email = db.Column(db.Boolean, nullable=False, default=DEFAULTS["digest_email"])
     # Auch Samstag/Sonntag senden?
@@ -45,6 +48,8 @@ class NotificationSetting(db.Model):
     digest_empty_days = db.Column(db.Boolean, nullable=False, default=DEFAULTS["digest_empty_days"])
     # Tag (Ortszeit), für den die Übersicht zuletzt verschickt wurde.
     last_digest_on = db.Column(db.Date, nullable=True)
+    # Tag (Ortszeit), an dem die Abend-Vorschau zuletzt verschickt wurde.
+    last_preview_on = db.Column(db.Date, nullable=True)
     updated_at = db.Column(db.DateTime(timezone=True), default=utc_now, onupdate=utc_now)
 
     user = db.relationship(

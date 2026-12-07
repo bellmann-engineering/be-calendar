@@ -1,7 +1,7 @@
-{# Tägliche Übersicht (daily_digest_service.email_nachricht) – Termine des Tages. #}
+{# Tägliche Übersicht / Abend-Vorschau (daily_digest_service.email_nachricht). #}
 {% extends "email/base.html" %}
 {% block content %}
-    <h3 style="color: #1A365D; margin-top: 0;">Dein Tag – {{ datum }}</h3>
+    <h3 style="color: #1A365D; margin-top: 0;">{{ titel }}</h3>
     <p>{{ anrede }}</p>
     {% if termine %}
     <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 20px 0; background-color: #f8fafc; border-radius: 6px; overflow: hidden;">

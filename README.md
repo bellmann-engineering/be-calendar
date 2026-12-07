@@ -189,7 +189,12 @@ Es gibt **keine Kollisionsprüfung**: Termine dürfen sich überschneiden, ein M
 
 ### Tägliche Übersicht (Slack/E-Mail)
 
-Jeden Morgen um 8 Uhr bekommt jeder aktive Mitarbeiter eine Übersicht „Was steht heute an?“: eigene App-Termine plus die Termine aus seinem Google-Kalender. Einstellbar unter **Benutzermenü → Einstellungen → Benachrichtigungen**. Standard: **Slack an, E-Mail aus**, nicht am Wochenende, nicht an Tagen ohne Termine.
+Jeder aktive Mitarbeiter bekommt seine Termine (eigene App-Termine plus Google-Kalender) automatisch als Nachricht:
+
+- **08:00** – „Guten Morgen …, heute steht bei dir Folgendes an:“ (Abschluss wechselt täglich: „Hab einen schönen Tag!“, „Hau rein!“ …)
+- **17:30** – „Guten Abend …, morgen steht bei dir Folgendes an:“; freitags schon die Vorschau auf Montag („… am Montag …“, „Schönes Wochenende!“)
+
+Einstellbar unter **Benutzermenü → Einstellungen → Benachrichtigungen** (beide Varianten einzeln). Standard: **beide an, Slack an, E-Mail aus**, nicht am Wochenende, nicht an Tagen ohne Termine.
 
 **Slack-App einrichten (einmalig):**
 1. <https://api.slack.com/apps> → *Create New App* → *From scratch*, Name z. B. „Kalender“, Workspace wählen.
@@ -197,13 +202,14 @@ Jeden Morgen um 8 Uhr bekommt jeder aktive Mitarbeiter eine Übersicht „Was st
 3. *App Home* → *Messages Tab* einschalten (damit die Direktnachrichten im Bot-Chat erscheinen).
 4. *Install to Workspace* → den **Bot User OAuth Token** (`xoxb-…`) als `SLACK_BOT_TOKEN` in die `.env`, dann `docker compose up -d`.
 
-Die Nachricht geht als Direktnachricht vom Bot; der Mitarbeiter wird über seine **E-Mail-Adresse** in Slack gefunden (muss mit der im Kalender übereinstimmen). Mit „Heutige Übersicht jetzt senden“ in den Einstellungen lässt sich das sofort testen.
+Die Nachricht geht als Direktnachricht vom Bot; der Mitarbeiter wird über seine **E-Mail-Adresse** in Slack gefunden (muss mit der im Kalender übereinstimmen). Mit „Morgen-Nachricht testen“ bzw. „Abend-Nachricht testen“ in den Einstellungen lässt sich das sofort ausprobieren.
 
 **Versand per Cron** (Host, Zeitzone des Servers):
 ```bash
-0 8 * * * docker exec bellmann_web flask send-daily-digest 2>&1 | logger -t kalender-digest
+0 8 * * *   docker exec bellmann_web flask send-daily-digest 2>&1 | logger -t kalender-digest
+30 17 * * * docker exec bellmann_web flask send-daily-digest --art abends 2>&1 | logger -t kalender-digest
 ```
-Ein zweiter Lauf am selben Tag verschickt nichts doppelt. Optionen: `--user <E-Mail>` (nur eine Person), `--date JJJJ-MM-TT`. Exit-Code 1, wenn ein Kanal fehlgeschlagen ist.
+Ein zweiter Lauf am selben Tag verschickt nichts doppelt (je Variante). Optionen: `--art morgens|abends`, `--user <E-Mail>` (nur eine Person), `--date JJJJ-MM-TT` (Versandtag). Exit-Code 1, wenn ein Kanal fehlgeschlagen ist.
 
 ---
 

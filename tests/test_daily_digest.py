@@ -79,6 +79,7 @@ def test_standardwerte_slack_an_email_aus(app, client, make_user, login):
     data = client.get("/api/v1/settings/notifications").get_json()
     assert data["settings"] == {
         "daily_digest": True,
+        "evening_preview": True,
         "digest_slack": True,
         "digest_email": False,
         "digest_weekends": False,
@@ -86,6 +87,7 @@ def test_standardwerte_slack_an_email_aus(app, client, make_user, login):
     }
     assert data["email"] == user.email
     assert data["digest_time"] == "08:00"
+    assert data["preview_time"] == "17:30"
     assert data["available"] == {"slack": False, "email": False}
 
 
