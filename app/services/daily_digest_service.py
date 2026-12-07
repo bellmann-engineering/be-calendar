@@ -198,6 +198,27 @@ def _slack_escape(text: str) -> str:
     return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
+# Abschluss der Nachricht – wechselt täglich der Reihe nach (nie zweimal hintereinander gleich).
+GRUESSE = (
+    "Hab einen schönen Tag!",
+    "Frohes Schaffen!",
+    "Hau rein!",
+    "Viel Erfolg!",
+    "Gutes Gelingen!",
+)
+
+
+def anrede(user: User, termine: list[Termin]) -> str:
+    if termine:
+        return f"Guten Morgen {user.first_name}, heute steht bei dir Folgendes an:"
+    return f"Guten Morgen {user.first_name}, heute stehen bei dir keine Termine an."
+
+
+def gruss(user: User, tag: date) -> str:
+    """Spruch des Tages; versetzt je Mitarbeiter, damit nicht alle denselben bekommen."""
+    return GRUESSE[(tag.toordinal() + user.id) % len(GRUESSE)]
+
+
 def slack_nachricht(
     user: User, tag: date, termine: list[Termin], hinweis: str | None
 ) -> tuple[str, list[dict]]:
@@ -214,11 +235,12 @@ def slack_nachricht(
             if t.link and t.link.startswith(("https://", "http://")):
                 zeile += f"  <{t.link}|Link>"
             zeilen.append(zeile)
-        body = "\n".join(zeilen)
+        body = "\n".join([_slack_escape(anrede(user, termine)), "", *zeilen])
         fallback = f"{titel}: {anzahl}"
     else:
-        body = "Heute stehen keine Termine an. 🎉"
+        body = _slack_escape(anrede(user, termine))
         fallback = f"{titel}: keine Termine"
+    body += f"\n\n{gruss(user, tag)}"
 
     blocks: list[dict] = [
         {"type": "header", "text": {"type": "plain_text", "text": titel}},
@@ -250,8 +272,12 @@ def email_nachricht(
             for t in termine
         )
     else:
-        text = "Heute stehen keine Termine an."
-    text = f"Hallo {user.first_name},\n\n{text}\n\n{hinweis + chr(10) * 2 if hinweis else ''}Kalender: {_kalender_url()}\n"
+        text = ""
+    text = (
+        f"{anrede(user, termine)}\n\n{text + chr(10) * 2 if text else ''}"
+        f"{gruss(user, tag)}\n\n{hinweis + chr(10) * 2 if hinweis else ''}"
+        f"Kalender: {_kalender_url()}\n"
+    )
     html = render_template(
         "email/daily_digest.html",
         user=user,
@@ -259,6 +285,8 @@ def email_nachricht(
         termine=termine,
         hinweis=hinweis,
         kalender_url=_kalender_url(),
+        anrede=anrede(user, termine),
+        gruss=gruss(user, tag),
     )
     return betreff, text, html
 

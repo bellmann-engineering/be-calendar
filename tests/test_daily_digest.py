@@ -273,3 +273,20 @@ def test_cli_befehl(app, make_user, slack):
         args=["send-daily-digest", "--date", MONTAG.isoformat(), "--user", "OK@example.com"]
     )
     assert "übersprungen (heute schon gesendet)" in nur.output and nur.exit_code == 0
+
+
+def test_anrede_und_wechselnder_gruss(app, make_user, slack):
+    user = make_user(first_name="Kai")
+    _event(user, "Termin", _local(MONTAG, 9), _local(MONTAG, 10))
+    text = daily_digest_service.slack_nachricht(
+        user, MONTAG, *daily_digest_service.termine_fuer(user, MONTAG)
+    )[1][1]["text"]["text"]
+    assert text.startswith("Guten Morgen Kai, heute steht bei dir Folgendes an:")
+    assert text.endswith(daily_digest_service.gruss(user, MONTAG))
+
+    leer = daily_digest_service.slack_nachricht(user, MONTAG + timedelta(days=1), [], None)
+    assert "heute stehen bei dir keine Termine an." in leer[1][1]["text"]["text"]
+
+    # fünf Tage hintereinander: jeder Spruch genau einmal, nie zweimal in Folge
+    woche = [daily_digest_service.gruss(user, MONTAG + timedelta(days=i)) for i in range(5)]
+    assert sorted(woche) == sorted(daily_digest_service.GRUESSE)

@@ -2,9 +2,8 @@
 {% extends "email/base.html" %}
 {% block content %}
     <h3 style="color: #1A365D; margin-top: 0;">Dein Tag – {{ datum }}</h3>
-    <p>Hallo {{ user.first_name }},</p>
+    <p>{{ anrede }}</p>
     {% if termine %}
-    <p>heute {{ 'steht' if termine|length == 1 else 'stehen' }} {{ termine|length }} Termin{{ '' if termine|length == 1 else 'e' }} an:</p>
     <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 20px 0; background-color: #f8fafc; border-radius: 6px; overflow: hidden;">
         {% for t in termine %}
         <tr>
@@ -17,9 +16,8 @@
         </tr>
         {% endfor %}
     </table>
-    {% else %}
-    <p>heute stehen keine Termine an.</p>
     {% endif %}
+    <p style="font-weight: bold;">{{ gruss }}</p>
     {% if hinweis %}<p style="color: #b45309; font-size: 13px;">⚠ {{ hinweis }}</p>{% endif %}
     <div style="text-align: center; margin-top: 30px;">
         <a href="{{ kalender_url }}" style="background-color: #2B6CB0; color: #ffffff; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Im Kalender öffnen</a>
