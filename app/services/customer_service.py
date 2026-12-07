@@ -70,7 +70,11 @@ def _parse_codes(raw: object) -> tuple[str | None, str | None]:
         code = item.strip()
         if not code:
             continue
-        if len(code) > _MAX_CODE_LENGTH or _SEPARATORS.search(code) or any(z in code for z in "():"):
+        if (
+            len(code) > _MAX_CODE_LENGTH
+            or _SEPARATORS.search(code)
+            or any(z in code for z in "():")
+        ):
             return (
                 None,
                 f"Ungültiges Kürzel „{code[:_MAX_CODE_LENGTH]}“ (ohne / ( ) : und max. 40 Zeichen).",

@@ -26,7 +26,9 @@ class FakeResponse:
 @pytest.fixture()
 def upstream(app, monkeypatch):
     """Ersetzt den Urlaubsplaner; calls zählt die Abrufe, rows liefert die Antwort je Jahr."""
-    app.config.update(URLAUBSPLANER_HOLIDAYS_URL=URL, URLAUBSPLANER_API_KEY="k" * 40, HOLIDAY_CACHE_SECONDS=3600)
+    app.config.update(
+        URLAUBSPLANER_HOLIDAYS_URL=URL, URLAUBSPLANER_API_KEY="k" * 40, HOLIDAY_CACHE_SECONDS=3600
+    )
     holiday_service.clear_cache()
     state = {"calls": [], "fail": False}
 
@@ -36,10 +38,18 @@ def upstream(app, monkeypatch):
         if state["fail"]:
             raise requests.ConnectionError("down")
         year = params["start"][:4]
-        return FakeResponse({"holidays": [
-            {"date": f"{year}-12-25", "name": "Erster Weihnachtstag", "source": "Gesetzlich"},
-            {"date": f"{year}-12-24", "name": "Heiligabend", "source": "Betrieblich"},
-        ]})
+        return FakeResponse(
+            {
+                "holidays": [
+                    {
+                        "date": f"{year}-12-25",
+                        "name": "Erster Weihnachtstag",
+                        "source": "Gesetzlich",
+                    },
+                    {"date": f"{year}-12-24", "name": "Heiligabend", "source": "Betrieblich"},
+                ]
+            }
+        )
 
     monkeypatch.setattr(holiday_service.requests, "get", fake_get)
     yield state
@@ -62,7 +72,9 @@ def test_holidays_across_year_end_end_exclusive(client, login, make_user, upstre
     data = response.get_json()
     assert data["error"] is None
     assert [(h["date"], h["name"]) for h in data["holidays"]] == [
-        ("2026-12-24", "Heiligabend"), ("2026-12-25", "Erster Weihnachtstag"), ("2027-12-24", "Heiligabend"),
+        ("2026-12-24", "Heiligabend"),
+        ("2026-12-25", "Erster Weihnachtstag"),
+        ("2027-12-24", "Heiligabend"),
     ]
     assert sorted(upstream["calls"]) == ["2026", "2027"]
 
@@ -91,5 +103,9 @@ def test_disabled_without_configuration(client, login, make_user, app):
 
 def test_invalid_range(client, login, make_user, upstream):
     login(make_user())
-    for start, end in (("x", "2026-01-01"), ("2026-02-01", "2026-01-01"), ("2026-01-01", "2029-01-01")):
+    for start, end in (
+        ("x", "2026-01-01"),
+        ("2026-02-01", "2026-01-01"),
+        ("2026-01-01", "2029-01-01"),
+    ):
         assert _get(client, start, end).status_code == 400

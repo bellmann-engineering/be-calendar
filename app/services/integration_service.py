@@ -121,7 +121,9 @@ def _google_events(user: User, start: datetime, end: datetime) -> list[dict]:
     return [t for t in termine.get(user.google_calendar_id, []) if t["id"] not in eigene]
 
 
-def _collect_items(user: User, start: datetime, end: datetime) -> list[tuple[datetime, datetime, dict]]:
+def _collect_items(
+    user: User, start: datetime, end: datetime
+) -> list[tuple[datetime, datetime, dict]]:
     """Alle Termine der Person in [start, end) aus App-Kalender und Google, unsortiert."""
     items: list[tuple[datetime, datetime, dict]] = []
 
@@ -231,8 +233,7 @@ def customer_codes() -> list[dict]:
     from app.models import Customer
 
     return [
-        {"name": c.name, "codes": c.codes}
-        for c in Customer.query.order_by(Customer.name).all()
+        {"name": c.name, "codes": c.codes} for c in Customer.query.order_by(Customer.name).all()
     ]
 
 

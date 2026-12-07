@@ -180,7 +180,9 @@ def test_ganztaegige_termine_aller_mitarbeiter(client, make_user):
     seminar.customer_id = kunde.id
     db.session.commit()
     _event(anna, "Kurztermin", "2026-11-17T08:00:00+00:00", "2026-11-17T09:00:00+00:00")
-    _event(bert, "Alt", "2026-11-15T23:00:00+00:00", "2026-11-16T23:00:00+00:00", True, deleted=True)
+    _event(
+        bert, "Alt", "2026-11-15T23:00:00+00:00", "2026-11-16T23:00:00+00:00", True, deleted=True
+    )
 
     resp = client.get(
         "/api/v1/integration/all-day-events",

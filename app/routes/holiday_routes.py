@@ -35,11 +35,15 @@ def list_holidays():
     if (end - start).days > MAX_RANGE_DAYS:
         return jsonify({"error": "Zeitraum höchstens zwei Jahre."}), 400
     rows, error = holidays_between(start, end - timedelta(days=1))
-    return jsonify(
-        {
-            "holidays": [
-                {"date": r["date"].isoformat(), "name": r["name"], "source": r["source"]} for r in rows
-            ],
-            "error": error,
-        }
-    ), 200
+    return (
+        jsonify(
+            {
+                "holidays": [
+                    {"date": r["date"].isoformat(), "name": r["name"], "source": r["source"]}
+                    for r in rows
+                ],
+                "error": error,
+            }
+        ),
+        200,
+    )
